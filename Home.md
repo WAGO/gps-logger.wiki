@@ -1,3 +1,5 @@
+> This wiki describes how the GPS logger can be installed on the WAGO 750-8217 mobile radio controller. The GPS coordinates are determined from the radio cell information of the connected cell towers. This requires a WAGO 750-8217 with FW 18 Patch3 or higher and a data connection to the internet.
+
 # Quickstart
 
 Short instructions for the direct start. In order to use the application, an OpenCelliD account is required, which can be used to access the cell parameter database. Docker must also be installed. If any errors occur during these steps, please refer to the following chapter with FAQs. 
