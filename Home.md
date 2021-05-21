@@ -67,7 +67,10 @@ Name of the docker image.
 ![](https://github.com/WAGO/gps-logger/blob/main/images/wiki/fault1.jpg)
 
 # General
+![](https://github.com/WAGO/gps-logger/blob/main/images/wiki/architectureOverview.png)
 The Docker image is usable with the 750-8217 starting with FW18 Patch3. It converts the cell parameters of the connected cell tower into GPS coordinates. This is done using the API of OpenCelliD. The GPS data is stored locally with additional information (time, technology, range) and can be viewed via the container's web server. The container logs every 10s. The user interface can be viewed on devices in the same network as the 750-8217. To do this, the IP address of the PFC with the port for the container must be entered in the browser. (e.g. 192.168.1.17:8080)
+
+![](https://github.com/WAGO/gps-logger/blob/main/images/wiki/graphicalExample.png)
 
 wagoreichau/gps:latest		The actual version
 wagoreichau/gps:X.X			Version X.X
@@ -79,7 +82,7 @@ OpenCellID by Unwired Labs is a collaborative community project that collects GP
 **Important additions:**
 Not for all cell towers there is a dataset in the database and therefore no GPS coordinate. The coverage is about 60-70%. Per day the first 50 requests for which there is no entry in OpenCelliD are automatically forwarded to the private database of Unwired Labs. This offers a better coverage of about 90%. The following chapter describes how the raw data looks like when there was no entry in the database.
 
-##Display raw GPS data
+## Display raw GPS data
 If "/getJson" is added to the address for the web interface, the raw data can be viewed. These can be interpreted as follows:
 Complete entry with determined GPS coordinate from OpenCelliD API:
 {"date":"2021-01-29","lat":52.287748,"lon":8.926026,"range":718,"technology":"LTE","time":"17:43:00"}
@@ -89,6 +92,69 @@ OpenCelliD-API does not provide a coordinate for this radio cell, but there is a
 
 The PFC is not connected to any radio cell:
 {"date":"2021-01-29","lat":"","lon":"","range":"","technology":"unknown","time":"18:01:12"}
+
+# Further information for developer
+## Endpoints
+
+| Command         | Methods  | Parameter | Return values | Comment |
+| --- | --- | --- | --- | --- |
+| **/**           | GET  | - | The website for graphical evaluation and control | Provides the graphical user interface for browsers |
+| **/startLog**   | GET  | - | Log started; Log already started; Error | Start the GPS log |
+| **/stopLog**    | GET  | - | Log stopped; Log already stopped; Error | Stop the GPS log |
+| **/logStatus**  | GET  | - | True; False                             | Actual log state |
+| **/getJson**    | GET  | - | GPS datasets in JSON format: {"spots":[{"date": "YYYY-MM-DD", "lat": XX.XXXXXX, "lon": XX.XXXXXX, "range": XXX, "technology": "XXX", "time": "HH:MM:SS"}, {…}, …]} | Returns all GPS datasets (coordinate, time, range, net technology) |
+| **/setJson**    | POST | The GPS data in JSON format (see /getJson) | Success; invalid format | Allows to overwrite the stored GPS data. The sent data will completely overwrite the existing ones |
+| **/getJsonSize**  | GET  | - | Current memory usage: "stored points / max. allowed points". e.g.: "123/5000" | Gives information about the amount of datsets |
+| **/shutdown**  | GET  | - | Shutting down | Shuts down the web server. This does not terminate Docker Container |
+ 
+## Structure of the image
+The folder structure is based on that of a Python Flask server.(app.py, static, templates) The "volumes" folder contains files that are shared with the host system. Under "script" are bash scripts which are used to start and stop the log. When the container is started, "app.py" is executed.
+
+**ajaxRequest.js:**
+Makes the requests to the web server and processes the responses.
+When the page is loaded, it requests the GPS data, the current log status and the amount of data points. This data is used to populate the interface. All requests to the web server and processing of the response reside here. These are essentially events triggered by the buttons in the web interface.
+
+**app.py:**
+This file is the main script. It starts the web server and translates the Cell data into GPS data "App.py" creates the Flask server in a thread. 
+
+![](https://github.com/WAGO/gps-logger/blob/main/images/wiki/acticityDiagramm.png)
+
+When the log is started, the Cell data is converted into GPS data every 10s in another thread. Additionally it is checked if the GPS data has become too long. To convert the Cell data into GPS data, it is first determined from when the last GPS information is. All Cell data created later will be translated to GPS coordinates using the OpenCelliD API. The "cell.log" is then checked for its length and if necessary shortened to 100 logs. However, the cell log for the last GPS information is always retained.
+
+**cell.log:**
+The stored Cell data in JSON format. For example, the data looks like this:
+{"date": "2021-01-29", "time": "17:43:00", "location": [{"cid": "13600002", "fallback_to_auto": "no", "lac": "45190", "mccmnc": "26202", "operator": "vodafone.de", "operator_identifier": "", "operator_short": "vodafone.de", "registration_mode": "auto", "signal_rssi": -74, "signal_strength": 48, "state": "registered_roaming", "technology": "LTE", "technology_selection": "auto"}]}
+One line corresponds to one log entry.
+
+**Dockerfile:**
+Describes how to create the image from the files. The image is based on Python3. Further libraries are installed for this. Then the environment variables "ROOT_PWD", "BRIDGE_IP_HOST" and "OPENCELLID_KEY" are created and all other scripts are copied into the image.
+
+**index.html:**
+Provides the html framework for the website..
+
+**jquery-3.5.1.min.js:**
+Library for JS to make the requests to the web server, among other things.
+
+**killCellLog.sh:**
+Establishes an SSH connection to the host and finishes logging.
+Establishes an SSH connection with ROOT_PWD and BRIDGE_IP_HOST. Then starts "logCell.sh" on the host.
+
+**location.json:**
+The saved GPS data in JSON format. For example, the data looks like this:
+{"spots": [{"date": "2021-01-29", "lat": 52.287748, "lon": 8.926026, "range": 718, "technology": "LTE", "time": "17:43:00"}, {…}, …]}
+
+**logCell.sh:**
+Logs the cell data in 10s clock.
+Calls "/etc/config-tools/config_mdmd-ng -n get json" in 10s cycle and adds the return with additional timestamp "cell.log".
+
+**script.js:**
+Builds mainly the map element with Leaflet. The individual map elements are created from the GPS data. (map, circles, markers, route). Also the events to show/hide and filter these elements are implemented here.
+**startCellLog.sh:**
+Establishes an SSH connection to the host and starts logging. Establishes an SSH connection with "ROOT_PWD" and "BRIDGE_IP_HOST". Then stops "logCell.sh" on the host.
+
+**style.css:**
+Describes the style of the website. Adjusts the website to 1280x800 size. Describes the grid of the website and other designs.
+
 
 
   
