@@ -51,7 +51,7 @@ Name of the docker image.
 * Start logging by clicking "Start Logging". If you are using a Docker image with test data, the first processing will take about 1min, because the test data must be processed additionally. To display new data, the page must be reloaded.
 
 ## Frequent errors
-**General:**
+**General**
 * The container only works on the PFC 750-8217 and requires FW18 patch 3 or higher.
 
 **Regarding 1.3 Start the Docker container on the PFC 750-8217**
@@ -63,5 +63,32 @@ Name of the docker image.
 **Regarding 1.4 Starting the GPS log via the web interface**
 * The web interface is only accessible via http and not via https
 * The following error may occur when the application is started, and the bridge IP was entered incorrectly:
+
+![](https://github.com/WAGO/gps-logger/blob/main/images/wiki/fault1.jpg)
+
+# General
+The Docker image is usable with the 750-8217 starting with FW18 Patch3. It converts the cell parameters of the connected cell tower into GPS coordinates. This is done using the API of OpenCelliD. The GPS data is stored locally with additional information (time, technology, range) and can be viewed via the container's web server. The container logs every 10s. The user interface can be viewed on devices in the same network as the 750-8217. To do this, the IP address of the PFC with the port for the container must be entered in the browser. (e.g. 192.168.1.17:8080)
+
+wagoreichau/gps:latest		The actual version
+wagoreichau/gps:X.X			Version X.X
+wagoreichau/gps:X.X-example	Version X.X with example data points
+
+## OpenCelliD
+OpenCellID by Unwired Labs is a collaborative community project that collects GPS positions of cell towers and their corresponding location area identity.In April 2017, Markus Semm transferred maintainership of OpenCelliD.org to Unwired Labs, a geolocation service provider. More than 49,000 contributors are registered with OpenCellID, contributing more than 1 million new measurements every day on average to the OpenCellID database. As of August 21, 2017 the database contained 35.5 million unique cells and 2.1 billion unique measurements. OpenCellID publishes an aggregate data set of cell locations licensed under a Creative Commons Attribution-ShareAlike 4.0 International License with the intention of promoting free use and redistribution of the data. (https://en.wikipedia.org/wiki/OpenCellID)
+ 
+**Important additions:**
+Not for all cell towers there is a dataset in the database and therefore no GPS coordinate. The coverage is about 60-70%. Per day the first 50 requests for which there is no entry in OpenCelliD are automatically forwarded to the private database of Unwired Labs. This offers a better coverage of about 90%. The following chapter describes how the raw data looks like when there was no entry in the database.
+
+##Display raw GPS data
+If "/getJson" is added to the address for the web interface, the raw data can be viewed. These can be interpreted as follows:
+Complete entry with determined GPS coordinate from OpenCelliD API:
+{"date":"2021-01-29","lat":52.287748,"lon":8.926026,"range":718,"technology":"LTE","time":"17:43:00"}
+
+OpenCelliD-API does not provide a coordinate for this radio cell, but there is a cellular connection:
+{"date":"2021-01-29","lat":"","lon":"","range":"","technology":"LTE","time":"17:44:21"}
+
+The PFC is not connected to any radio cell:
+{"date":"2021-01-29","lat":"","lon":"","range":"","technology":"unknown","time":"18:01:12"}
+
 
   
