@@ -46,7 +46,7 @@ If this option is added, the container will start automatically after reboot of 
 **wagoreichau/gps**
 Name of the docker image.
 
-## Starting the gps log via the web interface
+## Starting the GPS log via the web interface
 * Open the web interface by entering IP.address.of.PFC:your_port in your browser. (e.g. 192.168.1.17:8080)
 * Start logging by clicking "Start Logging". If you are using a Docker image with test data, the first processing will take about 1min, because the test data must be processed additionally. To display new data, the page must be reloaded.
 
@@ -60,7 +60,7 @@ Name of the docker image.
 * If the root password is not "wago", it must be specified.
 * Check the IP address of the host in the bridge network. If it is not 172.17.0.1 the optional parameter needs to be set.
 
-**Regarding 1.4 Starting the gps log via the web interface**
+**Regarding 1.4 Starting the GPS log via the web interface**
 * The web interface is only accessible via http and not via https
 * The following error may occur when the application is started, and the bridge IP was entered incorrectly:
 
