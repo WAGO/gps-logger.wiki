@@ -14,7 +14,7 @@ Short instructions for the direct start. In order to use the application, an Ope
      * The variables starting with **your_** must be adapted to your system (!)
      * Not all parameters are necessary
 
-`docker run -d -v locationLog:/app/volume -p **your_port**:5000 -e OPENCELLID_KEY=**your_access_token** _-e ROOT_PWD=**your_root_password** -e BRIDGE_IP_HOST=**your_bridge_IP_host**--name **your_container_name** --restart=always_ wagoreichau/gps`
+`docker run -d -v locationLog:/app/volume -p **your_port**:5000 -e OPENCELLID_KEY=**your_access_token** _-e ROOT_PWD=**your_root_password** -e BRIDGE_IP_HOST=**your_bridge_IP_host**--name **your_container_name** --restart=always_ wagoautomation/gps-logger`
 
 **The options have the following meaning:**
 
@@ -43,7 +43,7 @@ Herewith a name can be given to the container
 **--restart=always**
 If this option is added, the container will start automatically after reboot of the PFC.
 
-**wagoreichau/gps**
+**wagoautomation/gps-logger**
 Name of the docker image.
 
 ## Starting the GPS log via the web interface
@@ -72,9 +72,8 @@ The Docker image is usable with the 750-8217 starting with FW18 Patch3. It conve
 
 ![](https://github.com/WAGO/gps-logger/blob/main/images/wiki/graphicalExample.png)
 
-wagoreichau/gps:latest		The actual version
-wagoreichau/gps:X.X			Version X.X
-wagoreichau/gps:X.X-example	Version X.X with example data points
+wagoautomation/gps-logger:latest		The actual version
+wagoautomation/gps-logger:XX.XX.XX		Version XX.XX.XX
 
 ## OpenCelliD
 OpenCellID by Unwired Labs is a collaborative community project that collects GPS positions of cell towers and their corresponding location area identity.In April 2017, Markus Semm transferred maintainership of OpenCelliD.org to Unwired Labs, a geolocation service provider. More than 49,000 contributors are registered with OpenCellID, contributing more than 1 million new measurements every day on average to the OpenCellID database. As of August 21, 2017 the database contained 35.5 million unique cells and 2.1 billion unique measurements. OpenCellID publishes an aggregate data set of cell locations licensed under a Creative Commons Attribution-ShareAlike 4.0 International License with the intention of promoting free use and redistribution of the data. (https://en.wikipedia.org/wiki/OpenCellID)
